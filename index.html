@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketPlace CI - Votre marché en ligne</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="MarketPlace CI Logo" class="logo-img">
+                    <span>MarketPlace CI</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-page="home">Accueil</a></li>
+                        <li><a href="#" class="nav-link" data-page="products">Boutique</a></li>
+                        <li><a href="#" class="nav-link" data-page="cart">Panier <span class="cart-badge" id="cartCount">0</span></a></li>
+                    </ul>
+                </nav>
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn-outline" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>Connexion
+                    </button>
+                    <button class="btn btn-primary" id="registerBtn">
+                        <i class="fas fa-user-plus"></i>Inscription
+                    </button>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <span id="userName" style="color: white; margin-right: 1rem;"></span>
+                    <button class="btn btn-outline" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>Déconnexion
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Quick Cart -->
+    <div class="quick-cart" id="quickCart" onclick="showPage('cart')">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="quickCartCount">0</span> articles
+        <i class="fas fa-chevron-right"></i>
+    </div>
+
+    <!-- Auth Pages -->
+    <div class="container">
+        <div class="auth-container" id="loginPage">
+            <div class="auth-card">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">
+                    <i class="fas fa-sign-in-alt" style="margin-right: 0.5rem;"></i>Connexion
+                </h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail"><i class="fas fa-envelope" style="margin-right: 0.5rem;"></i>Email</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword"><i class="fas fa-lock" style="margin-right: 0.5rem;"></i>Mot de passe</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Votre mot de passe" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">
+                        <span class="btn-text">Se connecter</span>
+                        <div class="loading" style="display: none;"></div>
+                    </button>
+                </form>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <p>Pas encore de compte ? <a href="#" id="showRegister" style="color: var(--accent); text-decoration: none; font-weight: 600;">S'inscrire</a></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-container" id="registerPage" style="display: none;">
+            <div class="auth-card">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: var(--primary);">
+                    <i class="fas fa-user-plus" style="margin-right: 0.5rem;"></i>Inscription
+                </h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="registerFullName"><i class="fas fa-user" style="margin-right: 0.5rem;"></i>Nom complet</label>
+                        <input type="text" id="registerFullName" class="form-control" placeholder="Votre nom complet" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail"><i class="fas fa-envelope" style="margin-right: 0.5rem;"></i>Email</label>
+                        <input type="email" id="registerEmail" class="form-control" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword"><i class="fas fa-lock" style="margin-right: 0.5rem;"></i>Mot de passe</label>
+                        <input type="password" id="registerPassword" class="form-control" placeholder="Créez un mot de passe" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="registerSubmit">
+                        <span class="btn-text">S'inscrire</span>
+                        <div class="loading" style="display: none;"></div>
+                    </button>
+                </form>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <p>Déjà un compte ? <a href="#" id="showLogin" style="color: var(--accent); text-decoration: none; font-weight: 600;">Se connecter</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content" id="mainContent">
+            <!-- Home Page -->
+            <div class="page" id="homePage">
+                <div class="hero">
+                    <div class="hero-content">
+                        <h1>Bienvenue sur MarketPlace CI</h1>
+                        <p>Votre marché en ligne pour tous vos besoins quotidiens en Côte d'Ivoire</p>
+                        <button class="btn btn-primary" onclick="showPage('products')" style="padding: 1rem 2.5rem; font-size: 1.1rem;">
+                            <i class="fas fa-shopping-bag" style="margin-right: 0.5rem;"></i>Découvrir la boutique
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <input type="text" class="search-bar" id="searchInput" placeholder="Rechercher un produit...">
+                    <button class="search-btn" onclick="searchProducts()">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </div>
+
+                <h2 class="section-title">Nos Catégories</h2>
+                <div class="categories-grid">
+                    <div class="category-card" onclick="filterProductsByCategory('vetements')">
+                        <div class="category-icon">
+                            <i class="fas fa-tshirt"></i>
+                        </div>
+                        <h3>Vêtements</h3>
+                        <p>Mode homme, femme et enfant</p>
+                    </div>
+                    <div class="category-card" onclick="filterProductsByCategory('nourriture')">
+                        <div class="category-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h3>Nourriture</h3>
+                        <p>Produits alimentaires frais</p>
+                    </div>
+                    <div class="category-card" onclick="filterProductsByCategory('instruments')">
+                        <div class="category-icon">
+                            <i class="fas fa-guitar"></i>
+                        </div>
+                        <h3>Instruments</h3>
+                        <p>Musique et équipements</p>
+                    </div>
+                    <div class="category-card" onclick="filterProductsByCategory('chaussures')">
+                        <div class="category-icon">
+                            <i class="fas fa-shoe-prints"></i>
+                        </div>
+                        <h3>Chaussures</h3>
+                        <p>Baskets, sandales, etc.</p>
+                    </div>
+                    <div class="category-card" onclick="filterProductsByCategory('electronique')">
+                        <div class="category-icon">
+                            <i class="fas fa-laptop"></i>
+                        </div>
+                        <h3>Électronique</h3>
+                        <p>Smartphones, accessoires</p>
+                    </div>
+                    <div class="category-card" onclick="filterProductsByCategory('beaute')">
+                        <div class="category-icon">
+                            <i class="fas fa-spa"></i>
+                        </div>
+                        <h3>Beauté</h3>
+                        <p>Cosmétiques et soins</p>
+                    </div>
+                    <div class="category-card" onclick="filterProductsByCategory('maison')">
+                        <div class="category-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h3>Maison</h3>
+                        <p>Décoration et électroménager</p>
+                    </div>
+                    <div class="category-card" onclick="filterProductsByCategory('sport')">
+                        <div class="category-icon">
+                            <i class="fas fa-running"></i>
+                        </div>
+                        <h3>Sport</h3>
+                        <p>Équipements sportifs</p>
+                    </div>
+                </div>
+
+                <h2 class="section-title">Produits Populaires</h2>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Les produits seront chargés ici -->
+                </div>
+            </div>
+
+            <!-- Products Page -->
+            <div class="page" id="productsPage" style="display: none;">
+                <h2 class="section-title">Notre Boutique</h2>
+                
+                <div class="search-container">
+                    <input type="text" class="search-bar" id="productsSearchInput" placeholder="Rechercher un produit...">
+                    <button class="search-btn" onclick="searchProducts()">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <div class="categories">
+                        <button class="category-btn active" data-category="all">Tous</button>
+                        <button class="category-btn" data-category="vetements">Vêtements</button>
+                        <button class="category-btn" data-category="nourriture">Nourriture</button>
+                        <button class="category-btn" data-category="instruments">Instruments</button>
+                        <button class="category-btn" data-category="chaussures">Chaussures</button>
+                        <button class="category-btn" data-category="electronique">Électronique</button>
+                        <button class="category-btn" data-category="beaute">Beauté</button>
+                        <button class="category-btn" data-category="maison">Maison</button>
+                        <button class="category-btn" data-category="sport">Sport</button>
+                    </div>
+                </div>
+
+                <div class="products-grid" id="productsPageGrid">
+                    <!-- Les produits seront chargés ici -->
+                </div>
+            </div>
+
+            <!-- Cart Page -->
+            <div class="page" id="cartPage" style="display: none;">
+                <h2 class="section-title">Votre Panier</h2>
+                <div class="cart-container" id="cartContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Votre panier est vide</h3>
+                        <p>Ajoutez des articles à votre panier pour les acheter</p>
+                        <button class="btn btn-primary" onclick="showPage('products')" style="margin-top: 1rem;">
+                            <i class="fas fa-shopping-bag"></i> Découvrir nos produits
+                        </button>
+                    </div>
+                </div>
+                <div class="cart-summary" id="cartSummary" style="display: none;">
+                    <div class="summary-row">
+                        <span>Sous-total:</span>
+                        <span id="subtotal">0 CFA</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Frais de livraison:</span>
+                        <span id="shipping">5 000 CFA</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total:</span>
+                        <span id="total">5 000 CFA</span>
+                    </div>
+                    <button class="btn btn-success btn-block" id="checkoutBtn" style="margin-top: 1.5rem; padding: 1.2rem;">
+                        <i class="fas fa-credit-card"></i> Payer avec PayTech
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>MarketPlace CI</h3>
+                    <p>Votre marché en ligne pour tous vos besoins quotidiens en Côte d'Ivoire. Qualité, rapidité et sécurité garanties.</p>
+                    <div style="margin-top: 1rem;">
+                        <i class="fas fa-star" style="color: gold; margin-right: 0.2rem;"></i>
+                        <i class="fas fa-star" style="color: gold; margin-right: 0.2rem;"></i>
+                        <i class="fas fa-star" style="color: gold; margin-right: 0.2rem;"></i>
+                        <i class="fas fa-star" style="color: gold; margin-right: 0.2rem;"></i>
+                        <i class="fas fa-star" style="color: gold;"></i>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <p><i class="fas fa-envelope" style="margin-right: 0.5rem;"></i>contact@marketplace.ci</p>
+                    <p><i class="fas fa-phone" style="margin-right: 0.5rem;"></i>+225 07 07 07 07 07</p>
+                    <p><i class="fas fa-map-marker-alt" style="margin-right: 0.5rem;"></i>Abidjan, Côte d'Ivoire</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Catégories</h3>
+                    <p>Vêtements • Nourriture • Instruments</p>
+                    <p>Chaussures • Électronique • Beauté</p>
+                    <p>Maison • Sport • Accessoires</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Services</h3>
+                    <p>Livraison rapide</p>
+                    <p>Paiement sécurisé</p>
+                    <p>Support 24/7</p>
+                    <p>Retours faciles</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 MarketPlace CI. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="payment-modal">
+            <h3 style="text-align: center; margin-bottom: 1.5rem; color: var(--primary);">
+                <i class="fas fa-credit-card" style="margin-right: 0.5rem;"></i>Informations de paiement
+            </h3>
+            <div class="form-group">
+                <label for="customerName"><i class="fas fa-user" style="margin-right: 0.5rem;"></i>Nom complet</label>
+                <input type="text" id="customerName" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="customerEmail"><i class="fas fa-envelope" style="margin-right: 0.5rem;"></i>Email</label>
+                <input type="email" id="customerEmail" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="customerPhone"><i class="fas fa-phone" style="margin-right: 0.5rem;"></i>Téléphone</label>
+                <input type="tel" id="customerPhone" class="form-control" required>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="btn btn-outline" id="cancelPayment" style="flex: 1;">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+                <button class="btn btn-success" id="confirmPayment" style="flex: 2;">
+                    <i class="fas fa-lock"></i> Payer <span id="paymentAmount">0 CFA</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
